@@ -39,6 +39,11 @@ main{max-width:1280px;margin:0 auto;padding:12px}
 .code{font:700 13px ui-monospace,monospace;color:var(--y)}
 .nm{font-weight:700;color:#fff}
 .desc{font-size:13px;margin:4px 0}
+.job,.ang,.recp,.assetn,.kaye,.need{font-size:12px;margin:3px 0;line-height:1.35}
+.job{color:#fff}.ang{color:var(--y)}.recp{color:var(--lav)}
+.assetn{color:var(--mut)}.kaye{color:#c8b4ff}
+.need{color:var(--err);font-weight:650}
+.reqbtn.asset,.addasset{margin-top:6px;border-color:#8352D7;color:#e0dceb}
 .who{font-size:12px;color:var(--mut)}
 .badge{position:absolute;top:8px;left:8px;background:var(--y);color:#1F1633;font:700 11px system-ui;padding:3px 7px;border-radius:999px}
 .rec{position:absolute;top:8px;right:8px;background:rgba(31,22,51,.85);color:var(--y);font:600 11px system-ui;padding:3px 7px;border-radius:999px;border:1px solid var(--y)}
@@ -46,6 +51,8 @@ details{font-size:12.5px;color:var(--lav)}
 details summary{cursor:pointer;color:var(--mut);margin-top:4px}
 details p{margin:4px 0}
 .reqbtn{margin-top:8px;width:100%;font-size:13px;padding:7px}
+.addasset{margin-top:8px;width:100%;font-size:13px;padding:7px;border-color:var(--y);color:var(--y)}
+.needs{margin:8px 0 0;padding:8px 10px;border:1px dashed var(--y);border-radius:8px;font-size:13px;color:var(--y);background:rgba(233,229,82,.06)}
 form.req{background:#1a1230;border:1px solid var(--glass2);border-radius:12px;padding:10px;margin-top:8px;display:none}
 form.req.open{display:block}
 form.req label{display:block;font-size:12px;color:var(--mut);margin:6px 0 3px}
@@ -207,18 +214,23 @@ function choose(n, code) {
   renderPickbar(); queueSave();
 }
 
-function reqForm(beat, code) {
-  const id = `f${beat.n}${code || "beat"}`;
-  return `<form class="req" id="${id}" data-n="${beat.n}" data-code="${code || ""}">
-    <label>Change request for ${code ? esc(code) + " " + esc(beat.options.find(o => o.code === code).name) : beat.n === "H" ? "the hook (whole hook)" : "beat " + beat.n + " (whole beat)"}</label>
-    <textarea name="body" placeholder="e.g. make it darker, swap Jaws for Mario, slower zoom…"></textarea>
-    <label>Asset links (optional): Drive, reel URL, path on Mugi…</label>
-    <input type="text" name="links" placeholder="https://… (one or more, comma or space separated)">
-    <label>Upload images / videos (optional, up to 50 MB each)</label>
+function reqForm(beat, code, kind) {
+  const asset = kind === "asset";
+  const id = `${asset ? "a" : "f"}${beat.n}${code || "beat"}`;
+  const who = code ? esc(code) + " " + esc((beat.options || []).find(o => o.code === code)?.name || "") : beat.n === "H" ? "the hook (whole hook)" : "beat " + beat.n + " (whole beat)";
+  const label = asset ? `Add an asset to ${who}` : `Change request for ${who}`;
+  const ph = asset ? "What is this asset? e.g. official Mario art for the THUMB slot, or a still of the prism split…" : "e.g. make it darker, swap the unit, slower zoom…";
+  const btn = asset ? "Send asset to Leo" : "Send to Leo";
+  return `<form class="req" id="${id}" data-n="${beat.n}" data-code="${code || ""}" data-kind="${asset ? "asset" : "change"}">
+    <label>${label}</label>
+    <textarea name="body" placeholder="${ph}"></textarea>
+    <label>${asset ? "Link or file path (Drive, reel URL, path on Mugi…)" : "Asset links (optional): Drive, reel URL, path on Mugi…"}</label>
+    <input type="text" name="links" placeholder="https://… or /path/on/Mugi (one or more, comma or space separated)">
+    <label>Upload image / video / screenshot${asset ? "" : " (optional)"}, up to 50 MB each</label>
     <input type="file" name="files" multiple accept="image/*,video/*,.gif,.mov,.mp4,.png,.jpg,.jpeg,.webp,.psd,.ai,.pdf">
     <div class="fl"></div>
     <div class="prog"><i></i></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button class="primary" type="submit">Send to Leo</button><button class="ghost" type="button" data-close>Cancel</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="primary" type="submit">${btn}</button><button class="ghost" type="button" data-close>Cancel</button></div>
     <div class="status"></div>
   </form>`;
 }
@@ -272,9 +284,17 @@ function hookHTML() {
             <table class="rt">${v.checks.map(c => `<tr><td>${c.n} ${esc(c.name)}${c.blocker ? " ⚑" : ""}</td><td class="pf-${c.pass ? "p" : "f"}">${c.pass ? "P" : "F"}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
           </details>
         </div>
+        <div class="more">
+          ${v.job ? `<div class="job">Job: ${esc(v.job)}</div>` : ""}
+          ${v.recipe ? `<div class="recp">Recipe: ${esc(v.recipe)}${v.recipe_why ? " — " + esc(v.recipe_why) : ""}</div>` : ""}
+          ${v.assets ? `<div class="assetn">Assets: ${esc(typeof v.assets === "string" ? v.assets : (v.assets || []).join("; "))}</div>` : ""}
+          ${v.kaye_gen ? `<div class="kaye">${esc(v.kaye_gen)}</div>` : ""}
+        </div>
         <div class="rq">
           <button class="ghost reqbtn" type="button" data-open="fH${esc(v.code)}">✎ Request a change to ${esc(v.code)}</button>
           ${reqForm(hb, v.code)}
+          <button class="ghost reqbtn asset addasset" type="button" data-open="aH${esc(v.code)}">＋ Add asset to ${esc(v.code)}</button>
+          ${reqForm(hb, v.code, "asset")}
         </div>
       </div>`; }).join("")}
     </div>
@@ -304,14 +324,19 @@ function render() {
           <span class="badge ${picks[b.n] === o.code ? "" : "hidden"}">✓ PICKED</span>
           ${o.code === b.recommended ? `<span class="rec">Recommended</span>` : ""}
           <div class="meta">
-            <div><span class="code">${esc(o.code)}</span> <span class="nm">${esc(o.name)}</span></div>
-            <div class="desc">${esc(o.desc)}</div>
+            <div><span class="code">${esc(o.code)}</span> <span class="nm">${esc(o.name)}</span>${o.thong_pick ? ` <span class="pill rec">THONG PICK</span>` : ""}</div>
+            ${o.job ? `<div class="job">Job: ${esc(o.job)}</div>` : `<div class="desc">${esc(o.desc)}</div>`}
+            ${o.angle ? `<div class="ang">Angle: ${esc(o.angle)}</div>` : ""}
+            ${o.recipe ? `<div class="recp">Recipe: ${esc(o.recipe)}${o.recipe_why ? " — " + esc(o.recipe_why) : ""}</div>` : ""}
+            ${o.kaye_gen || o.planned_generation ? `<div class="kaye">${esc(o.kaye_gen || o.planned_generation)}</div>` : ""}
+            ${o.needs_asset ? `<div class="need">NEEDS ASSET: ${esc(o.asset_ask || (typeof o.needs_asset === "string" ? o.needs_asset : "needs a still or file"))}</div>` : ""}
             <div class="who">Builder: ${esc(o.author)}</div>
           </div>
         </button>
         <div class="meta" style="padding-top:0">
           <details><summary>Details</summary>
             <p>${esc(o.see)}</p>
+            ${o.assets && (typeof o.assets === "string" ? o.assets : o.assets.length) ? `<p><b>Assets:</b> ${esc(typeof o.assets === "string" ? o.assets : o.assets.map(a => typeof a === "string" ? a : ((a.file || "") + (a.source ? " · " + a.source : ""))).join("; "))}</p>` : ""}
             ${o.motion_in ? `<p><b>In:</b> ${esc(o.motion_in)}</p>` : ""}
             ${o.motion_out ? `<p><b>Out:</b> ${esc(o.motion_out)}</p>` : ""}
             ${o.sfx ? `<p><b>SFX:</b> ${esc(o.sfx)}</p>` : ""}
@@ -319,6 +344,8 @@ function render() {
           </details>
           <button class="ghost reqbtn" type="button" data-open="f${b.n}${esc(o.code)}">✎ Request a change to ${esc(o.code)}</button>
           ${reqForm(b, o.code)}
+          <button class="ghost reqbtn asset addasset" type="button" data-open="a${b.n}${esc(o.code)}">＋ Add asset to ${esc(o.code)}</button>
+          ${reqForm(b, o.code, "asset")}
         </div>
       </div>`).join("")}
     </div>
@@ -349,7 +376,9 @@ function uploadFile(path, file, onProgress) {
 
 async function submitReq(form) {
   const st = $(".status", form), btn = $("button[type=submit]", form), prog = $(".prog", form), bar = $(".prog i", form);
-  const body = form.body.value.trim(), links = form.links.value.trim(), files = [...form.files.files];
+  let body = form.body.value.trim(); const links = form.links.value.trim(), files = [...form.files.files];
+    if (form.dataset.kind === "asset" && body && !/^\[Add asset\]/i.test(body)) body = "[Add asset] " + body;
+    if (form.dataset.kind === "asset" && !body && (links || files.length)) body = "[Add asset] Reference for " + (form.dataset.code || "this option") + ".";
   if (!body && !links && !files.length) { st.className = "status err"; st.textContent = "Add a note, a link, or a file."; return; }
   const big = files.filter(f => f.size > CFG.maxBytes);
   if (big.length) { st.className = "status err"; st.textContent = `Over 50 MB: ${big.map(f => f.name).join(", ")}. Share those as a Drive link instead.`; return; }
@@ -365,9 +394,13 @@ async function submitReq(form) {
       done += f.size; meta.push({ path, name: f.name, size: f.size, type: f.type });
     }
     const n = form.dataset.n === "H" ? 0 : +form.dataset.n, code = form.dataset.code || null;
+    const kind = form.dataset.kind || "change";
+    const payloadBody = kind === "asset" ? (body ? `ASSET: ${body}` : "ASSET: (attached)") : body;
     await rest("sbr_requests", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
-      body: JSON.stringify({ board: BOARD, beat: n, option_code: code, body, links, files: meta }) });
-    st.className = "status ok"; st.textContent = `Sent ${new Date().toLocaleTimeString()}${meta.length ? ` with ${meta.length} file(s)` : ""}. Leo will update just this ${code ? "option" : "beat"}.`;
+      body: JSON.stringify({ board: BOARD, beat: n, option_code: code, body: payloadBody, links, files: meta }) });
+    st.className = "status ok"; st.textContent = kind === "asset"
+      ? `Asset sent ${new Date().toLocaleTimeString()}${meta.length ? ` with ${meta.length} file(s)` : ""}. Leo will attach it to ${code || "this beat"}.`
+      : `Sent ${new Date().toLocaleTimeString()}${meta.length ? ` with ${meta.length} file(s)` : ""}. Leo will update just this ${code ? "option" : "beat"}.`;
     form.reset(); $(".fl", form).textContent = ""; bar.style.width = "0"; prog.style.display = "none";
     loadSent();
   } catch (e) { st.className = "status err"; st.textContent = "Failed: " + e.message; }
@@ -383,7 +416,7 @@ async function loadSent() {
       const ul = $(`#sent${b.n}`); if (!ul) return;
       const list = by[b.n === "H" ? 0 : b.n] || [];
       ul.innerHTML = list.length ? `<li><b>Sent requests (${list.length})</b></li>` + list.map(r =>
-        `<li>${new Date(r.created_at).toLocaleString()} · ${esc(r.option_code || (b.n === "H" ? "hook" : "beat"))}: ${esc((r.body || r.links || "").slice(0, 140))}${r.files?.length ? ` · 📎 ${r.files.length}` : ""}</li>`).join("") : "";
+        `<li>${new Date(r.created_at).toLocaleString()} · ${(r.body || "").startsWith("ASSET:") ? "asset " : ""}${esc(r.option_code || (b.n === "H" ? "hook" : "beat"))}: ${esc((r.body || r.links || "").slice(0, 140))}${r.files?.length ? ` · 📎 ${r.files.length}` : ""}</li>`).join("") : "";
     });
   } catch (e) { /* non-fatal */ }
 }
@@ -392,7 +425,26 @@ document.addEventListener("click", e => {
   const p = e.target.closest("[data-pick]");
   if (p) { const bn = p.closest(".beat").dataset.n; choose(bn === "H" ? "H" : +bn, p.dataset.pick); return; }
   const o = e.target.closest("[data-open]");
-  if (o) { const f = document.getElementById(o.dataset.open); f.classList.toggle("open"); if (f.classList.contains("open")) f.body.focus(); return; }
+  if (o) {
+    const f = document.getElementById(o.dataset.open);
+    f.classList.toggle("open");
+    if (f.classList.contains("open")) {
+      if (o.dataset.asset) {
+        f.dataset.kind = "asset";
+        const code = f.dataset.code || "this option";
+        f.body.placeholder = "Add asset for " + code + " — what should we use? Attach a file or paste a Drive / reel link. A note is optional if you attach something.";
+        const pb = f.querySelector("button.primary"); if (pb) pb.textContent = "Send asset";
+        const lb = f.querySelector("label"); if (lb && !lb.dataset.orig) { lb.dataset.orig = lb.textContent; lb.textContent = "Add asset for " + code; }
+      } else {
+        f.dataset.kind = "";
+        f.body.placeholder = "e.g. make it darker, swap Jaws for Mario, slower zoom…";
+        const pb = f.querySelector("button.primary"); if (pb) pb.textContent = "Send to Leo";
+        const lb = f.querySelector("label"); if (lb && lb.dataset.orig) lb.textContent = lb.dataset.orig;
+      }
+      f.body.focus();
+    }
+    return;
+  }
   const c = e.target.closest("[data-close]");
   if (c) c.closest("form").classList.remove("open");
 });
