@@ -260,7 +260,7 @@ function hookHTML() {
           <div class="vh">
             <span class="code">${esc(v.code)}</span> <span class="nm">${esc(v.name)}</span>
             <span class="badge ${picks.H === v.code ? "" : "hidden"}" style="position:static">✓ PICKED</span>
-            ${v.recommended ? `<span class="pill rec">Recommended</span>` : ""}${v.control ? `<span class="pill ctl">Control</span>` : ""}
+            ${v.recommended ? `<span class="pill rec">Recommended</span>` : ""}${v.thong_pick ? ` <span class="pill rec">THONG PICK</span>` : ""}${v.control ? `<span class="pill ctl">Control</span>` : ""}
             <span class="pill score ${tone}">${v.total}/9</span>
           </div>
           <div class="vd">${esc(v.desc)}</div>
