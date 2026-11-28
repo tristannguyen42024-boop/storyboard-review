@@ -64,6 +64,50 @@ input[type=file]{width:100%;color:var(--lav);font-size:13px}
 #gate .box{background:var(--bg2);border:1px solid var(--glass);border-radius:16px;padding:20px;max-width:360px;width:100%}
 #gate h2{margin:0 0 6px;color:#fff;font-size:18px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--glass2);color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:60;max-width:92vw}
+.hooksec{background:linear-gradient(160deg,#3a2a66 0%,#261F3E 55%);border:2px solid var(--y);box-shadow:0 0 0 4px rgba(233,229,82,.12),0 10px 40px rgba(0,0,0,.35);padding:16px}
+.hooksec h2{font-size:22px;letter-spacing:.02em}
+.hooksec h2 .star{background:var(--y);color:#1F1633;font:800 11px system-ui;padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle;letter-spacing:.06em}
+.hooksub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.hkhead{background:#1a1230;border:1px solid var(--glass2);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:13px}
+.hkhead dl{margin:0;display:grid;grid-template-columns:130px 1fr;gap:4px 10px}
+.hkhead dt{color:var(--mut)}.hkhead dd{margin:0;color:#fff}
+.hkhead dd.q{font-style:italic}
+@media(max-width:639px){.hkhead dl{grid-template-columns:1fr}.hkhead dt{margin-top:6px}}
+.hvars{display:grid;gap:14px}
+.hvar{background:var(--glass);border:2px solid transparent;border-radius:14px;overflow:hidden;position:relative}
+.hvar.sel{border-color:var(--y);box-shadow:0 0 0 3px rgba(233,229,82,.2)}
+.hvar .tap{all:unset;cursor:pointer;display:block;width:100%}
+.hvar .vh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px 4px}
+.hvar .vh .code{font-size:18px}
+.hvar .vh .nm{font-size:16px}
+.pill{font:700 11px system-ui;padding:3px 8px;border-radius:999px;border:1px solid var(--glass2);color:var(--lav)}
+.pill.rec{border-color:var(--y);color:var(--y)}
+.pill.ctl{color:var(--mut)}
+.pill.score{background:#120c22;font:700 12px ui-monospace,monospace;margin-left:auto}
+.pill.score.good{color:var(--ok);border-color:var(--ok)}
+.pill.score.mid{color:var(--y);border-color:var(--y)}
+.hvar .vd{padding:0 12px 8px;font-size:13px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 12px 10px;scroll-snap-type:x proximity}
+.fr{flex:0 0 150px;scroll-snap-align:start}
+@media(min-width:980px){.fr{flex-basis:200px}}
+.fr .ts{font:700 12px ui-monospace,monospace;color:var(--y);margin-bottom:3px}
+.fr img{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:8px;display:block;background:#140e24}
+.fr .ft{font-size:11.5px;margin-top:4px;color:#fff;line-height:1.3}
+.fr .fc{font-size:11px;color:var(--y);margin-top:2px}
+.fr .fs{font-size:10.5px;color:var(--mut);margin-top:2px}
+.rub{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:2px 12px 10px}
+.chk{font:700 11px ui-monospace,monospace;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;position:relative}
+.chk.p{background:rgba(123,224,166,.16);color:var(--ok);border:1px solid var(--ok)}
+.chk.f{background:rgba(255,138,138,.16);color:var(--err);border:1px solid var(--err)}
+.chk.bl::after{content:"⚑";position:absolute;top:-7px;right:-4px;font-size:10px;color:var(--y)}
+.rub .tot{font:700 13px ui-monospace,monospace;color:#fff;margin-left:6px}
+.rub .lg{font-size:11px;color:var(--mut);margin-left:6px}
+.hvar .more{padding:0 12px 10px}
+table.rt{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+table.rt td{border-top:1px solid var(--glass2);padding:4px 6px;vertical-align:top}
+table.rt td:first-child{white-space:nowrap;color:var(--mut)}
+td.pf-p{color:var(--ok);font-weight:700}td.pf-f{color:var(--err);font-weight:700}
+.hvar .rq{padding:0 12px 12px}
 .hidden{display:none!important}
 @media(max-width:639px){header{padding:8px 12px}header h1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .sub{display:none}#pickbar{margin-top:6px;gap:6px}#pickstr{font-size:12px;min-width:0}#pickbar button{padding:7px 10px;font-size:13px}#pickstatus{font-size:11px;margin-top:3px}}
 </style>
@@ -126,15 +170,18 @@ $("#gateform").addEventListener("submit", async e => {
   else $("#gateerr").textContent = "That passcode didn't work.";
 });
 
-function pickString() { return board.beats.map(b => picks[b.n] || b.recommended).join(" "); }
+const HK = () => board.hook || null;
+function pickString() { return (HK() ? [picks.H || HK().recommended] : []).concat(board.beats.map(b => picks[b.n] || b.recommended)).join(" "); }
 function renderPickbar() { $("#pickstr").textContent = "Picks: " + pickString(); }
 
 async function loadPicks() {
   const rows = await rest(`sbr_picks?board=eq.${encodeURIComponent(BOARD)}&select=picks,submitted,created_at&order=created_at.desc&limit=1`);
   picks = {};
   board.beats.forEach(b => picks[b.n] = b.recommended);
+  if (HK()) picks.H = HK().recommended;
   if (rows && rows[0]) {
     const p = rows[0].picks || {};
+    if (HK() && p.H && HK().variants.some(v => v.code === p.H)) picks.H = p.H;
     board.beats.forEach(b => { if (p[b.n] && b.options.some(o => o.code === p[b.n])) picks[b.n] = p[b.n]; });
     $("#pickstatus").textContent = `${rows[0].submitted ? "Last submitted" : "Last saved"} ${new Date(rows[0].created_at).toLocaleString()}`;
   }
@@ -153,7 +200,7 @@ function queueSave() {
 }
 function choose(n, code) {
   picks[n] = code;
-  document.querySelectorAll(`.beat[data-n="${n}"] .opt`).forEach(el => {
+  document.querySelectorAll(`.beat[data-n="${n}"] .opt, .beat[data-n="${n}"] .hvar`).forEach(el => {
     const on = el.dataset.code === code; el.classList.toggle("sel", on);
     const bd = $(".badge", el); if (bd) bd.classList.toggle("hidden", !on);
   });
@@ -163,7 +210,7 @@ function choose(n, code) {
 function reqForm(beat, code) {
   const id = `f${beat.n}${code || "beat"}`;
   return `<form class="req" id="${id}" data-n="${beat.n}" data-code="${code || ""}">
-    <label>Change request for ${code ? esc(code) + " " + esc(beat.options.find(o => o.code === code).name) : "beat " + beat.n + " (whole beat)"}</label>
+    <label>Change request for ${code ? esc(code) + " " + esc(beat.options.find(o => o.code === code).name) : beat.n === "H" ? "the hook (whole hook)" : "beat " + beat.n + " (whole beat)"}</label>
     <textarea name="body" placeholder="e.g. make it darker, swap Jaws for Mario, slower zoom…"></textarea>
     <label>Asset links (optional): Drive, reel URL, path on Mugi…</label>
     <input type="text" name="links" placeholder="https://… (one or more, comma or space separated)">
@@ -176,11 +223,74 @@ function reqForm(beat, code) {
   </form>`;
 }
 
+function hookHTML() {
+  const h = HK(); if (!h) return "";
+  const hd = h.header, hb = { n: "H", options: h.variants };
+  const row = (k, v, cls = "") => v ? `<dt>${k}</dt><dd class="${cls}">${esc(v)}</dd>` : "";
+  return `
+  <section class="beat hooksec" id="hook" data-n="H">
+    <h2>HOOK<span class="star">FIRST 3 SECONDS · MOST IMPORTANT</span></h2>
+    <p class="hooksub">Pick one hook variant. Scores use the 9-check Visual Hook rubric (⚑ = blocker check). Tap a variant to pick it; scroll its frame strip sideways.</p>
+    <div class="hkhead"><dl>
+      ${row("Promise (verbatim)", hd.promise, "q")}${row("Text hook", hd.text_hook)}
+      ${row("Stop cue (0.00 s)", hd.stop_cue)}${row("Promise object", hd.promise_object)}
+      ${row("Rights flag", hd.rights_flag)}
+    </dl>
+    <details><summary>Source, window and scoring notes</summary><dl style="margin-top:6px">
+      ${row("Promise source", hd.promise_source)}${row("Window", hd.window)}${row("Archetype", hd.archetype)}${row("Scoring", hd.scoring_note)}
+    </dl></details></div>
+    <div class="hvars">
+    ${h.variants.map(v => {
+      const tone = v.total >= 9 ? "good" : v.total >= 8 ? "mid" : "";
+      return `
+      <div class="hvar ${picks.H === v.code ? "sel" : ""}" data-code="${esc(v.code)}">
+        <button class="tap" type="button" data-pick="${esc(v.code)}" aria-label="Pick hook ${esc(v.code)}">
+          <div class="vh">
+            <span class="code">${esc(v.code)}</span> <span class="nm">${esc(v.name)}</span>
+            <span class="badge ${picks.H === v.code ? "" : "hidden"}" style="position:static">✓ PICKED</span>
+            ${v.recommended ? `<span class="pill rec">Recommended</span>` : ""}${v.control ? `<span class="pill ctl">Control</span>` : ""}
+            <span class="pill score ${tone}">${v.total}/9</span>
+          </div>
+          <div class="vd">${esc(v.desc)}</div>
+          <div class="strip">${v.frames.map(f => `
+            <div class="fr"><div class="ts">${esc(f.t)} s</div>
+              <img loading="lazy" src="${BOARD_BASE + f.image}" alt="${esc(v.code)} at ${esc(f.t)} s">
+              ${f.eye ? `<div class="ft">${esc(f.eye)}</div>` : ""}
+              ${f.text ? `<div class="fc">Text: ${esc(f.text)}</div>` : ""}
+              ${f.caption ? `<div class="fc">Caption: ${esc(f.caption)}</div>` : ""}
+              ${f.sfx ? `<div class="fs">SFX: ${esc(f.sfx)}</div>` : ""}
+            </div>`).join("")}</div>
+          <div class="rub">${v.checks.map(c => `<span class="chk ${c.pass ? "p" : "f"} ${c.blocker ? "bl" : ""}" title="${c.n} ${esc(c.name)}${c.blocker ? " (blocker)" : ""}: ${c.pass ? "pass" : "FAIL"}">${c.n}${c.pass ? "P" : "F"}</span>`).join("")}
+            <span class="tot">${v.total}/9</span>${v.before ? `<span class="lg">before fixes ${v.before.total}/9</span>` : ""}
+            <span class="lg">${v.checks.filter(c => !c.pass).map(c => "fails " + c.n).join(", ") || "no fails"}</span></div>
+        </button>
+        <div class="more">
+          <details><summary>Rubric detail, angle and risks</summary>
+            ${v.angle ? `<p><b>Angle:</b> ${esc(v.angle)}</p>` : ""}
+            ${v.risks ? `<p><b>Fails / risks:</b> ${esc(v.risks)}</p>` : ""}
+            ${v.before ? `<p><b>Before fixes:</b> ${[...v.before.checks].map((x, i) => (i + 1) + x).join(" ")} (${v.before.total}/9). ${esc(v.before.note || "")}</p>` : ""}
+            <table class="rt">${v.checks.map(c => `<tr><td>${c.n} ${esc(c.name)}${c.blocker ? " ⚑" : ""}</td><td class="pf-${c.pass ? "p" : "f"}">${c.pass ? "P" : "F"}</td><td>${esc(c.note)}</td></tr>`).join("")}</table>
+          </details>
+        </div>
+        <div class="rq">
+          <button class="ghost reqbtn" type="button" data-open="fH${esc(v.code)}">✎ Request a change to ${esc(v.code)}</button>
+          ${reqForm(hb, v.code)}
+        </div>
+      </div>`; }).join("")}
+    </div>
+    <div class="beatreq">
+      <button class="ghost" type="button" data-open="fHbeat">✎ Request a change to the hook (any variant, or a new one)</button>
+      ${reqForm(hb, null)}
+      <ul class="sent" id="sentH"></ul>
+    </div>
+  </section>`;
+}
+
 function render() {
   document.title = board.title + " · review";
   $("#title").textContent = board.title;
   $("#subtitle").textContent = board.subtitle + " · tap a card to pick";
-  $("#main").innerHTML = board.beats.map(b => `
+  $("#main").innerHTML = hookHTML() + board.beats.map(b => `
   <section class="beat" data-n="${b.n}">
     <h2>Beat ${b.n}<span class="t">${esc(b.t_in)}–${esc(b.t_out)}</span></h2>
     <div class="line">${esc(b.line)}</div>
@@ -254,7 +364,7 @@ async function submitReq(form) {
       await uploadFile(path, f, l => { bar.style.width = ((done + l) / total * 100).toFixed(1) + "%"; st.textContent = `Uploading ${i + 1}/${files.length} · ${fmtSize(done + l)} of ${fmtSize(total)}`; });
       done += f.size; meta.push({ path, name: f.name, size: f.size, type: f.type });
     }
-    const n = +form.dataset.n, code = form.dataset.code || null;
+    const n = form.dataset.n === "H" ? 0 : +form.dataset.n, code = form.dataset.code || null;
     await rest("sbr_requests", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
       body: JSON.stringify({ board: BOARD, beat: n, option_code: code, body, links, files: meta }) });
     st.className = "status ok"; st.textContent = `Sent ${new Date().toLocaleTimeString()}${meta.length ? ` with ${meta.length} file(s)` : ""}. Leo will update just this ${code ? "option" : "beat"}.`;
@@ -269,18 +379,18 @@ async function loadSent() {
     const rows = await rest(`sbr_requests?board=eq.${encodeURIComponent(BOARD)}&select=beat,option_code,body,links,files,created_at&order=created_at.desc&limit=200`);
     const by = {};
     rows.forEach(r => (by[r.beat] = by[r.beat] || []).push(r));
-    board.beats.forEach(b => {
+    [...(HK() ? [{ n: "H" }] : []), ...board.beats].forEach(b => {
       const ul = $(`#sent${b.n}`); if (!ul) return;
-      const list = by[b.n] || [];
+      const list = by[b.n === "H" ? 0 : b.n] || [];
       ul.innerHTML = list.length ? `<li><b>Sent requests (${list.length})</b></li>` + list.map(r =>
-        `<li>${new Date(r.created_at).toLocaleString()} · ${esc(r.option_code || "beat")}: ${esc((r.body || r.links || "").slice(0, 140))}${r.files?.length ? ` · 📎 ${r.files.length}` : ""}</li>`).join("") : "";
+        `<li>${new Date(r.created_at).toLocaleString()} · ${esc(r.option_code || (b.n === "H" ? "hook" : "beat"))}: ${esc((r.body || r.links || "").slice(0, 140))}${r.files?.length ? ` · 📎 ${r.files.length}` : ""}</li>`).join("") : "";
     });
   } catch (e) { /* non-fatal */ }
 }
 
 document.addEventListener("click", e => {
   const p = e.target.closest("[data-pick]");
-  if (p) { choose(+p.closest(".beat").dataset.n, p.dataset.pick); return; }
+  if (p) { const bn = p.closest(".beat").dataset.n; choose(bn === "H" ? "H" : +bn, p.dataset.pick); return; }
   const o = e.target.closest("[data-open]");
   if (o) { const f = document.getElementById(o.dataset.open); f.classList.toggle("open"); if (f.classList.contains("open")) f.body.focus(); return; }
   const c = e.target.closest("[data-close]");
@@ -299,7 +409,7 @@ $("#submitbtn").addEventListener("click", async () => {
   catch (err) { $("#pickstatus").className = "status err"; $("#pickstatus").textContent = "Submit failed: " + err.message; }
   b.disabled = false;
 });
-$("#resetbtn").addEventListener("click", () => { board.beats.forEach(b => choose(b.n, b.recommended)); });
+$("#resetbtn").addEventListener("click", () => { if (HK()) choose("H", HK().recommended); board.beats.forEach(b => choose(b.n, b.recommended)); });
 
 async function start() {
   $("#gate").classList.add("hidden"); $("#hdr").classList.remove("hidden");
