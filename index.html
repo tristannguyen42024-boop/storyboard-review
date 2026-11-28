@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Storyboard review</title>
+<style>
+:root{--bg:#1F1633;--bg2:#261F3E;--glass:#372958;--glass2:#4B3B69;--y:#E9E552;--node:#8352D7;--lav:#E0DCEB;--mut:#a79fc0;--ok:#7be0a6;--err:#ff8a8a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--lav);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--y)}
+header{position:sticky;top:0;z-index:20;background:rgba(31,22,51,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--glass);padding:10px 14px}
+header h1{font-size:16px;margin:0;color:#fff}
+header .sub{font-size:12px;color:var(--mut)}
+#pickbar{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+#pickstr{font:600 13px ui-monospace,Menlo,monospace;color:var(--y);flex:1;min-width:180px;word-break:break-word}
+button{font:inherit;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--glass2);color:#fff}
+button.primary{background:var(--y);color:#1F1633;font-weight:700}
+button.ghost{background:transparent;border:1px solid var(--glass2);color:var(--lav)}
+button:disabled{opacity:.5;cursor:default}
+main{max-width:1280px;margin:0 auto;padding:12px}
+.beat{background:var(--bg2);border:1px solid var(--glass);border-radius:16px;padding:14px;margin:0 0 18px}
+.beat h2{margin:0 0 4px;font-size:18px;color:#fff}
+.beat h2 .t{font:500 12px ui-monospace,monospace;color:var(--mut);margin-left:6px}
+.line{font-size:16px;color:#fff;margin:4px 0 2px}
+.cap{display:inline-block;background:var(--y);color:#1F1633;font-weight:700;border-radius:4px;padding:0 6px;font-size:12px}
+.trans{font-size:13px;color:var(--mut);margin:8px 0 10px;border-left:3px solid var(--node);padding-left:8px}
+.trans b{color:var(--lav)}
+.opts{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:640px){.opts{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:980px){.opts{grid-template-columns:repeat(5,1fr)}}
+.opt{background:var(--glass);border:2px solid transparent;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.opt.sel{border-color:var(--y);box-shadow:0 0 0 3px rgba(233,229,82,.18)}
+.opt .tap{all:unset;cursor:pointer;display:block}
+.opt img{width:100%;aspect-ratio:9/16;object-fit:cover;display:block;background:#140e24}
+@media(max-width:639px){.opt img{aspect-ratio:9/12}}
+.opt .meta{padding:8px 10px 10px}
+.code{font:700 13px ui-monospace,monospace;color:var(--y)}
+.nm{font-weight:700;color:#fff}
+.desc{font-size:13px;margin:4px 0}
+.who{font-size:12px;color:var(--mut)}
+.badge{position:absolute;top:8px;left:8px;background:var(--y);color:#1F1633;font:700 11px system-ui;padding:3px 7px;border-radius:999px}
+.rec{position:absolute;top:8px;right:8px;background:rgba(31,22,51,.85);color:var(--y);font:600 11px system-ui;padding:3px 7px;border-radius:999px;border:1px solid var(--y)}
+details{font-size:12.5px;color:var(--lav)}
+details summary{cursor:pointer;color:var(--mut);margin-top:4px}
+details p{margin:4px 0}
+.reqbtn{margin-top:8px;width:100%;font-size:13px;padding:7px}
+form.req{background:#1a1230;border:1px solid var(--glass2);border-radius:12px;padding:10px;margin-top:8px;display:none}
+form.req.open{display:block}
+form.req label{display:block;font-size:12px;color:var(--mut);margin:6px 0 3px}
+textarea,input[type=text],input[type=password]{width:100%;background:#120c22;color:#fff;border:1px solid var(--glass2);border-radius:8px;padding:8px;font:inherit}
+textarea{min-height:76px;resize:vertical}
+input[type=file]{width:100%;color:var(--lav);font-size:13px}
+.fl{font-size:12px;color:var(--mut);margin-top:4px}
+.prog{height:6px;background:#120c22;border-radius:4px;overflow:hidden;margin-top:6px;display:none}
+.prog i{display:block;height:100%;width:0;background:var(--y)}
+.status{font-size:12.5px;margin-top:6px}
+.status.ok{color:var(--ok)}.status.err{color:var(--err)}
+.beatreq{margin-top:12px}
+.sent{font-size:12.5px;color:var(--mut);margin-top:8px}
+.sent li{margin:3px 0}
+#gate{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}
+#gate .box{background:var(--bg2);border:1px solid var(--glass);border-radius:16px;padding:20px;max-width:360px;width:100%}
+#gate h2{margin:0 0 6px;color:#fff;font-size:18px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--glass2);color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:60;max-width:92vw}
+.hidden{display:none!important}
+@media(max-width:639px){header{padding:8px 12px}header h1{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header .sub{display:none}#pickbar{margin-top:6px;gap:6px}#pickstr{font-size:12px;min-width:0}#pickbar button{padding:7px 10px;font-size:13px}#pickstatus{font-size:11px;margin-top:3px}}
+</style>
+</head>
+<body>
+<div id="gate"><form class="box" id="gateform">
+  <h2>Storyboard review</h2>
+  <p class="who">Enter the passcode Leo shared with you.</p>
+  <input type="password" id="pass" autocomplete="current-password" placeholder="Passcode" required>
+  <div style="margin-top:10px;display:flex;gap:8px"><button class="primary" type="submit">Open</button></div>
+  <div class="status err" id="gateerr"></div>
+</form></div>
+
+<header class="hidden" id="hdr">
+  <h1 id="title">Storyboard</h1>
+  <div class="sub" id="subtitle"></div>
+  <div id="pickbar">
+    <span id="pickstr"></span>
+    <button class="ghost" id="resetbtn" type="button" title="Reset to recommended">Reset to A</button>
+    <button class="primary" id="submitbtn" type="button">Submit picks</button>
+  </div>
+  <div class="status" id="pickstatus"></div>
+</header>
+<main id="main"></main>
+<div id="toast"></div>
+
+<script>
+(() => {
+const CFG = {
+  url: "https://apgyqpxfwyaybhbalzob.supabase.co",
+  key: "sb_publishable_fv2XP1-tyU0FAdDi_Ndevg_35bfJcGN",
+  pub: "sbr-public", up: "sbr-uploads",
+  defaultBoard: "snowball-ryan-v2.4",
+  maxBytes: 50 * 1024 * 1024
+};
+const qs = new URLSearchParams(location.search);
+const BOARD = (qs.get("board") || CFG.defaultBoard).replace(/[^a-zA-Z0-9._-]/g, "");
+const BOARD_BASE = `${CFG.url}/storage/v1/object/public/${CFG.pub}/boards/${BOARD}/`;
+let PASS = localStorage.getItem("sbr_pass") || "";
+let board = null, picks = {}, saveTimer = null;
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const H = (extra = {}) => Object.assign({ apikey: CFG.key, Authorization: `Bearer ${CFG.key}`, "x-sbr-pass": PASS }, extra);
+function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", ms); }
+
+async function rest(path, opts = {}) {
+  const r = await fetch(`${CFG.url}/rest/v1/${path}`, { ...opts, headers: H(opts.headers || {}) });
+  const txt = await r.text();
+  if (!r.ok) throw new Error(`${r.status}: ${txt.slice(0, 200)}`);
+  return txt ? JSON.parse(txt) : null;
+}
+async function checkPass() {
+  try { return (await rest("rpc/sbr_check", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })) === true; }
+  catch (e) { return false; }
+}
+
+$("#gateform").addEventListener("submit", async e => {
+  e.preventDefault(); PASS = $("#pass").value.trim(); $("#gateerr").textContent = "Checking…";
+  if (await checkPass()) { localStorage.setItem("sbr_pass", PASS); start(); }
+  else $("#gateerr").textContent = "That passcode didn't work.";
+});
+
+function pickString() { return board.beats.map(b => picks[b.n] || b.recommended).join(" "); }
+function renderPickbar() { $("#pickstr").textContent = "Picks: " + pickString(); }
+
+async function loadPicks() {
+  const rows = await rest(`sbr_picks?board=eq.${encodeURIComponent(BOARD)}&select=picks,submitted,created_at&order=created_at.desc&limit=1`);
+  picks = {};
+  board.beats.forEach(b => picks[b.n] = b.recommended);
+  if (rows && rows[0]) {
+    const p = rows[0].picks || {};
+    board.beats.forEach(b => { if (p[b.n] && b.options.some(o => o.code === p[b.n])) picks[b.n] = p[b.n]; });
+    $("#pickstatus").textContent = `${rows[0].submitted ? "Last submitted" : "Last saved"} ${new Date(rows[0].created_at).toLocaleString()}`;
+  }
+}
+async function savePicks(submitted) {
+  const body = { board: BOARD, picks, picks_string: pickString(), submitted: !!submitted };
+  await rest("sbr_picks", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(body) });
+}
+function queueSave() {
+  clearTimeout(saveTimer);
+  $("#pickstatus").className = "status"; $("#pickstatus").textContent = "Saving…";
+  saveTimer = setTimeout(async () => {
+    try { await savePicks(false); $("#pickstatus").textContent = "Saved " + new Date().toLocaleTimeString(); }
+    catch (e) { $("#pickstatus").className = "status err"; $("#pickstatus").textContent = "Couldn't save: " + e.message; }
+  }, 700);
+}
+function choose(n, code) {
+  picks[n] = code;
+  document.querySelectorAll(`.beat[data-n="${n}"] .opt`).forEach(el => {
+    const on = el.dataset.code === code; el.classList.toggle("sel", on);
+    const bd = $(".badge", el); if (bd) bd.classList.toggle("hidden", !on);
+  });
+  renderPickbar(); queueSave();
+}
+
+function reqForm(beat, code) {
+  const id = `f${beat.n}${code || "beat"}`;
+  return `<form class="req" id="${id}" data-n="${beat.n}" data-code="${code || ""}">
+    <label>Change request for ${code ? esc(code) + " " + esc(beat.options.find(o => o.code === code).name) : "beat " + beat.n + " (whole beat)"}</label>
+    <textarea name="body" placeholder="e.g. make it darker, swap Jaws for Mario, slower zoom…"></textarea>
+    <label>Asset links (optional): Drive, reel URL, path on Mugi…</label>
+    <input type="text" name="links" placeholder="https://… (one or more, comma or space separated)">
+    <label>Upload images / videos (optional, up to 50 MB each)</label>
+    <input type="file" name="files" multiple accept="image/*,video/*,.gif,.mov,.mp4,.png,.jpg,.jpeg,.webp,.psd,.ai,.pdf">
+    <div class="fl"></div>
+    <div class="prog"><i></i></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="primary" type="submit">Send to Leo</button><button class="ghost" type="button" data-close>Cancel</button></div>
+    <div class="status"></div>
+  </form>`;
+}
+
+function render() {
+  document.title = board.title + " · review";
+  $("#title").textContent = board.title;
+  $("#subtitle").textContent = board.subtitle + " · tap a card to pick";
+  $("#main").innerHTML = board.beats.map(b => `
+  <section class="beat" data-n="${b.n}">
+    <h2>Beat ${b.n}<span class="t">${esc(b.t_in)}–${esc(b.t_out)}</span></h2>
+    <div class="line">${esc(b.line)}</div>
+    ${b.caption ? `<span class="cap">${esc(b.caption)}</span>` : ""}
+    <div class="trans"><b>Transition out:</b> ${esc(b.transition.name)}${b.transition.to ? " → " + esc(b.transition.to) : ""}. ${esc(b.transition.note)}${b.sfx ? `<br><b>SFX:</b> ${esc(b.sfx)}` : ""}</div>
+    <div class="opts">
+      ${b.options.map(o => `
+      <div class="opt ${picks[b.n] === o.code ? "sel" : ""}" data-code="${esc(o.code)}">
+        <button class="tap" type="button" data-pick="${esc(o.code)}" aria-label="Pick ${esc(o.code)}">
+          <img loading="lazy" src="${BOARD_BASE + o.image}" alt="${esc(o.code)} mock">
+          <span class="badge ${picks[b.n] === o.code ? "" : "hidden"}">✓ PICKED</span>
+          ${o.code === b.recommended ? `<span class="rec">Recommended</span>` : ""}
+          <div class="meta">
+            <div><span class="code">${esc(o.code)}</span> <span class="nm">${esc(o.name)}</span></div>
+            <div class="desc">${esc(o.desc)}</div>
+            <div class="who">Builder: ${esc(o.author)}</div>
+          </div>
+        </button>
+        <div class="meta" style="padding-top:0">
+          <details><summary>Details</summary>
+            <p>${esc(o.see)}</p>
+            ${o.motion_in ? `<p><b>In:</b> ${esc(o.motion_in)}</p>` : ""}
+            ${o.motion_out ? `<p><b>Out:</b> ${esc(o.motion_out)}</p>` : ""}
+            ${o.sfx ? `<p><b>SFX:</b> ${esc(o.sfx)}</p>` : ""}
+            ${o.generation ? `<p><b>GenAI / source:</b> ${esc(o.generation)}</p>` : ""}
+          </details>
+          <button class="ghost reqbtn" type="button" data-open="f${b.n}${esc(o.code)}">✎ Request a change to ${esc(o.code)}</button>
+          ${reqForm(b, o.code)}
+        </div>
+      </div>`).join("")}
+    </div>
+    <div class="beatreq">
+      <button class="ghost" type="button" data-open="f${b.n}beat">✎ Request a change to this beat</button>
+      ${reqForm(b, null)}
+      <ul class="sent" id="sent${b.n}"></ul>
+    </div>
+  </section>`).join("");
+  renderPickbar();
+}
+
+function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.ceil(n / 1024) + " KB"; }
+function safeName(s) { return s.normalize("NFKD").replace(/[^\w.\-]+/g, "_").replace(/^_+/, "").slice(-120) || "file"; }
+
+function uploadFile(path, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", `${CFG.url}/storage/v1/object/${CFG.up}/${path.split("/").map(encodeURIComponent).join("/")}`);
+    const h = H({ "Content-Type": file.type || "application/octet-stream", "x-upsert": "false", "cache-control": "3600" });
+    for (const k in h) x.setRequestHeader(k, h[k]);
+    x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded);
+    x.onload = () => x.status < 300 ? resolve() : reject(new Error(`${file.name}: ${x.status} ${x.responseText.slice(0, 160)}`));
+    x.onerror = () => reject(new Error(`${file.name}: network error`));
+    x.send(file);
+  });
+}
+
+async function submitReq(form) {
+  const st = $(".status", form), btn = $("button[type=submit]", form), prog = $(".prog", form), bar = $(".prog i", form);
+  const body = form.body.value.trim(), links = form.links.value.trim(), files = [...form.files.files];
+  if (!body && !links && !files.length) { st.className = "status err"; st.textContent = "Add a note, a link, or a file."; return; }
+  const big = files.filter(f => f.size > CFG.maxBytes);
+  if (big.length) { st.className = "status err"; st.textContent = `Over 50 MB: ${big.map(f => f.name).join(", ")}. Share those as a Drive link instead.`; return; }
+  btn.disabled = true; st.className = "status"; st.textContent = files.length ? "Uploading…" : "Sending…";
+  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+/, "");
+  const folder = `${BOARD}/${stamp}-${Math.random().toString(36).slice(2, 8)}`;
+  const total = files.reduce((a, f) => a + f.size, 0) || 1; let done = 0; const meta = [];
+  try {
+    if (files.length) prog.style.display = "block";
+    for (const [i, f] of files.entries()) {
+      const path = `${folder}/${String(i + 1).padStart(2, "0")}-${safeName(f.name)}`;
+      await uploadFile(path, f, l => { bar.style.width = ((done + l) / total * 100).toFixed(1) + "%"; st.textContent = `Uploading ${i + 1}/${files.length} · ${fmtSize(done + l)} of ${fmtSize(total)}`; });
+      done += f.size; meta.push({ path, name: f.name, size: f.size, type: f.type });
+    }
+    const n = +form.dataset.n, code = form.dataset.code || null;
+    await rest("sbr_requests", { method: "POST", headers: { "Content-Type": "application/json", Prefer: "return=minimal" },
+      body: JSON.stringify({ board: BOARD, beat: n, option_code: code, body, links, files: meta }) });
+    st.className = "status ok"; st.textContent = `Sent ${new Date().toLocaleTimeString()}${meta.length ? ` with ${meta.length} file(s)` : ""}. Leo will update just this ${code ? "option" : "beat"}.`;
+    form.reset(); $(".fl", form).textContent = ""; bar.style.width = "0"; prog.style.display = "none";
+    loadSent();
+  } catch (e) { st.className = "status err"; st.textContent = "Failed: " + e.message; }
+  btn.disabled = false;
+}
+
+async function loadSent() {
+  try {
+    const rows = await rest(`sbr_requests?board=eq.${encodeURIComponent(BOARD)}&select=beat,option_code,body,links,files,created_at&order=created_at.desc&limit=200`);
+    const by = {};
+    rows.forEach(r => (by[r.beat] = by[r.beat] || []).push(r));
+    board.beats.forEach(b => {
+      const ul = $(`#sent${b.n}`); if (!ul) return;
+      const list = by[b.n] || [];
+      ul.innerHTML = list.length ? `<li><b>Sent requests (${list.length})</b></li>` + list.map(r =>
+        `<li>${new Date(r.created_at).toLocaleString()} · ${esc(r.option_code || "beat")}: ${esc((r.body || r.links || "").slice(0, 140))}${r.files?.length ? ` · 📎 ${r.files.length}` : ""}</li>`).join("") : "";
+    });
+  } catch (e) { /* non-fatal */ }
+}
+
+document.addEventListener("click", e => {
+  const p = e.target.closest("[data-pick]");
+  if (p) { choose(+p.closest(".beat").dataset.n, p.dataset.pick); return; }
+  const o = e.target.closest("[data-open]");
+  if (o) { const f = document.getElementById(o.dataset.open); f.classList.toggle("open"); if (f.classList.contains("open")) f.body.focus(); return; }
+  const c = e.target.closest("[data-close]");
+  if (c) c.closest("form").classList.remove("open");
+});
+document.addEventListener("change", e => {
+  if (e.target.name === "files") {
+    const fs = [...e.target.files];
+    e.target.closest("form").querySelector(".fl").innerHTML = fs.map(f => `${esc(f.name)} · ${fmtSize(f.size)}${f.size > CFG.maxBytes ? ' <span style="color:var(--err)">(too big, 50 MB max)</span>' : ""}`).join("<br>");
+  }
+});
+document.addEventListener("submit", e => { if (e.target.classList.contains("req")) { e.preventDefault(); submitReq(e.target); } });
+$("#submitbtn").addEventListener("click", async () => {
+  const b = $("#submitbtn"); b.disabled = true;
+  try { clearTimeout(saveTimer); await savePicks(true); $("#pickstatus").className = "status ok"; $("#pickstatus").textContent = "Submitted " + new Date().toLocaleString() + ": " + pickString(); toast("Picks sent to Leo: " + pickString(), 4000); }
+  catch (err) { $("#pickstatus").className = "status err"; $("#pickstatus").textContent = "Submit failed: " + err.message; }
+  b.disabled = false;
+});
+$("#resetbtn").addEventListener("click", () => { board.beats.forEach(b => choose(b.n, b.recommended)); });
+
+async function start() {
+  $("#gate").classList.add("hidden"); $("#hdr").classList.remove("hidden");
+  $("#main").innerHTML = '<p class="who">Loading board…</p>';
+  try {
+    const r = await fetch(BOARD_BASE + "board.json", { cache: "no-cache" });
+    if (!r.ok) throw new Error(`board "${BOARD}" not found (${r.status})`);
+    board = await r.json();
+    await loadPicks(); render(); loadSent();
+  } catch (e) { $("#main").innerHTML = `<p class="status err">Couldn't load: ${esc(e.message)}</p>`; }
+}
+(async () => { if (PASS && await checkPass()) start(); else { PASS = ""; $("#gate").classList.remove("hidden"); } })();
+})();
+</script>
+</body>
+</html>
